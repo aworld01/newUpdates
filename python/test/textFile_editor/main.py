@@ -3,7 +3,7 @@ import subprocess
 import sys
 
 # Run everything from the folder that contains main.py, since step1.py and
-# step2.py look for their input files (*.txt, *.srt, *.json) in the current folder.
+# step2.py look for their input files (*.txt, *.json) in the current folder.
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE_DIR)
 
