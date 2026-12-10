@@ -1,12 +1,15 @@
 import re, glob
 
-DICT_FILENAME = 'dict.txt'               # English / Hindi pairs, blank line between
 MATCHED_FILENAME = 'matched_pairs.txt'   # matched pairs are moved here
 
-srt_files = glob.glob("*.srt")
+srt_files = sorted(glob.glob("*.srt"))
+dict_files = sorted(glob.glob("dict_*.txt"))   # English / Hindi pairs, blank line between
 if not srt_files:
-    raise FileNotFoundError("No input SRT file found!")
+    raise FileNotFoundError("No .srt file found!")
+if not dict_files:
+    raise FileNotFoundError("No dict_*.txt file found!")
 SRT_FILENAME = srt_files[0]
+DICT_FILENAME = dict_files[0]
 
 
 def read_pairs(path):
@@ -56,11 +59,11 @@ def simplify(text):
 
 
 def move_matched_pairs():
-    pairs = read_pairs(DICT_FILENAME)
+    print(f"Using {SRT_FILENAME} and {DICT_FILENAME}")
     srt_list = [simplify(s) for s in srt_sentences(SRT_FILENAME)]
 
     matched, remaining = [], []
-    for en, hi in pairs:
+    for en, hi in read_pairs(DICT_FILENAME):
         key = simplify(en)
         # Full match, or the dict sentence appears inside an SRT sentence
         found = key.strip() != '' and any(key in s for s in srt_list)
@@ -73,7 +76,7 @@ def move_matched_pairs():
             if pair not in all_pairs:
                 all_pairs.append(pair)
         write_pairs(MATCHED_FILENAME, all_pairs)
-        # Remove them from dict.txt
+        # Remove them from the dict file
         write_pairs(DICT_FILENAME, remaining)
 
     print(f"Pairs moved to {MATCHED_FILENAME}: {len(matched)}")
